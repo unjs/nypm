@@ -156,7 +156,14 @@ type NonPartial<T> = { [P in keyof T]-?: T[P] };
 
 export const NO_PACKAGE_MANAGER_DETECTED_ERROR_MSG = "No package manager auto-detected.";
 
-export async function resolveOperationOptions(options: OperationOptions = {}): Promise<
+function asPackageManager(value: OperationOptions["packageManager"]) {
+  return typeof value === "string" ? packageManagers.find((pm) => pm.name === value) : value;
+}
+
+export async function resolveOperationOptions(
+  options: OperationOptions = {},
+  fallbackPackageManager?: PackageManagerName,
+): Promise<
   NonPartial<
     Pick<OperationOptions, "cwd" | "env" | "silent" | "dev" | "global" | "dry" | "corepack">
   > &
@@ -170,9 +177,9 @@ export async function resolveOperationOptions(options: OperationOptions = {}): P
   const env = { ...process.env, ...options.env } as Record<string, string>;
 
   const packageManager =
-    (typeof options.packageManager === "string"
-      ? packageManagers.find((pm) => pm.name === options.packageManager)
-      : options.packageManager) || (await detectPackageManager(cwd));
+    asPackageManager(options.packageManager) ||
+    (await detectPackageManager(cwd)) ||
+    asPackageManager(fallbackPackageManager);
 
   if (!packageManager) {
     throw new Error(NO_PACKAGE_MANAGER_DETECTED_ERROR_MSG);

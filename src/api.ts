@@ -22,6 +22,7 @@ import { join } from "node:path";
  * @param options.env - Additional environment variables to set for the command execution.
  * @param options.silent - Whether to run the command in silent mode.
  * @param options.packageManager - The package manager info to use (auto-detected).
+ * @param options.fallbackPackageManager - The package manager to use if auto-detection finds none.
  * @param options.frozenLockFile - Whether to install dependencies with frozen lock file.
  */
 export async function installDependencies(
@@ -29,11 +30,12 @@ export async function installDependencies(
     OperationOptions,
     "cwd" | "env" | "silent" | "packageManager" | "dry" | "corepack"
   > & {
+    fallbackPackageManager?: PackageManagerName;
     frozenLockFile?: boolean;
     ignoreWorkspace?: boolean;
   } = {},
 ): Promise<OperationResult> {
-  const resolvedOptions = await resolveOperationOptions(options);
+  const resolvedOptions = await resolveOperationOptions(options, options.fallbackPackageManager);
 
   const pmToFrozenLockfileInstallCommand: Record<PackageManagerName, string[]> = {
     npm: ["ci"],

@@ -79,7 +79,11 @@ Ensures dependency is installed.
 
 ### `installDependencies(options)`
 
-Installs project dependencies.
+Installs project dependencies. Set `fallbackPackageManager` to choose a package manager when auto-detection finds none. An explicit `packageManager` still takes precedence.
+
+```js
+await installDependencies({ cwd: templateDir, fallbackPackageManager: "bun" });
+```
 
 ### `removeDependency(name, options)`
 
