@@ -8,6 +8,7 @@ import {
   dlx,
 } from "../src/index.ts";
 import { fixtures, isPackageManagerAvailable } from "./_shared.ts";
+import * as detection from "../src/package-manager.ts";
 import { join } from "pathe";
 import { existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -176,6 +177,10 @@ describe("api", () => {
     const originalArgv = process.argv;
     const cwd = mkdtempSync(join(tmpdir(), "nypm-fallback-"));
     const options = { cwd, dry: true, fallbackPackageManager: "bun" } as const;
+    const detect = detection.detectPackageManager;
+    const fixtureDetector = vi
+      .spyOn(detection, "detectPackageManager")
+      .mockImplementation((path) => detect(path, { includeParentDirs: false }));
     try {
       process.argv = [process.execPath, "app.mjs"];
       await expect(installDependencies({ cwd, dry: true })).rejects.toThrow(
@@ -192,6 +197,7 @@ describe("api", () => {
       process.argv = [process.execPath, "/tools/pnpm"];
       expect((await installDependencies(options)).exec?.command).toBe("pnpm");
     } finally {
+      fixtureDetector.mockRestore();
       process.argv = originalArgv;
       rmSync(cwd, { recursive: true });
     }
