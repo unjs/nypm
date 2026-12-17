@@ -38,6 +38,12 @@ npx nypm add defu
 npx nypm remove defu
 ```
 
+**Show package info from the registry:**
+
+```sh
+npx nypm info defu
+```
+
 ## API Usage
 
 Install package:
@@ -99,6 +105,10 @@ Runs a script defined in the `package.json` file.
 ### `dlx(package, options)`
 
 Download and execute a package with the package manager.
+
+### `getPackageInfo(name, options)`
+
+Fetches the metadata of a package from the npm registry. `name` can carry an exact version or a dist-tag, such as `vue@3.5.0` or `vue@beta`.
 
 ### `installDependenciesCommand(<pm>, { short?, frozenLockFile? })`
 

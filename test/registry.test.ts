@@ -59,9 +59,7 @@ describe("getPackageInfo", () => {
   });
 
   it("fetches basic package info", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      Response.json(mockVueResponse, { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockVueResponse, { status: 200 }));
 
     const info = await getPackageInfo("vue");
 
@@ -75,24 +73,18 @@ describe("getPackageInfo", () => {
   });
 
   it("fetches scoped package info", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      Response.json(mockNuxtKitResponse, { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockNuxtKitResponse, { status: 200 }));
 
     const info = await getPackageInfo("@nuxt/kit");
 
-    expect(fetch).toHaveBeenCalledWith(
-      "https://registry.npmjs.org/@nuxt%2Fkit",
-    );
+    expect(fetch).toHaveBeenCalledWith("https://registry.npmjs.org/@nuxt%2Fkit");
     expect(info.name).toBe("@nuxt/kit");
     expect(info.version).toBe("3.10.0");
     expect(info.dependencies).toEqual({ pathe: "^1.0.0" });
   });
 
   it("resolves version tag (next)", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      Response.json(mockVueResponse, { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockVueResponse, { status: 200 }));
 
     const info = await getPackageInfo("vue@next");
 
@@ -101,9 +93,7 @@ describe("getPackageInfo", () => {
   });
 
   it("resolves explicit version", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      Response.json(mockVueResponse, { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockVueResponse, { status: 200 }));
 
     const info = await getPackageInfo("vue@3.4.0");
 
@@ -111,9 +101,7 @@ describe("getPackageInfo", () => {
   });
 
   it("resolves scoped package with version", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      Response.json(mockNuxtKitResponse, { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockNuxtKitResponse, { status: 200 }));
 
     const info = await getPackageInfo("@nuxt/kit@3.10.0");
 
@@ -121,29 +109,21 @@ describe("getPackageInfo", () => {
   });
 
   it("throws on 404", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      new Response("Not found", { status: 404 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(new Response("Not found", { status: 404 }));
 
     await expect(getPackageInfo("nonexistent-package-xyz")).rejects.toThrow(
-      "Package not found: nonexistent-package-xyz",
+      "Package nonexistent-package-xyz: not found",
     );
   });
 
   it("throws on version not found", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      Response.json(mockVueResponse, { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockVueResponse, { status: 200 }));
 
-    await expect(getPackageInfo("vue@99.0.0")).rejects.toThrow(
-      "Version not found: vue@99.0.0",
-    );
+    await expect(getPackageInfo("vue@99.0.0")).rejects.toThrow("Version not found: vue@99.0.0");
   });
 
   it("uses custom registry", async () => {
-    vi.mocked(fetch).mockResolvedValue(
-      Response.json(mockVueResponse, { status: 200 }),
-    );
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockVueResponse, { status: 200 }));
 
     await getPackageInfo("vue", { registry: "https://custom.registry.com/" });
 

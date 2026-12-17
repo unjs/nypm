@@ -2,6 +2,13 @@ import type { PackageInfo, GetPackageInfoOptions } from "./types.ts";
 
 const NPM_REGISTRY = "https://registry.npmjs.org";
 
+/**
+ * Fetches the metadata of a package from the npm registry.
+ *
+ * @param nameSpec - Package name, optionally with an exact version or a dist-tag (`vue`, `vue@3.5.0`, `vue@beta`). Version ranges are not resolved.
+ * @param options - Options to pass to the API call.
+ * @param options.registry - The registry URL to query. Defaults to `https://registry.npmjs.org`.
+ */
 export async function getPackageInfo(
   nameSpec: string,
   options: GetPackageInfoOptions = {},
