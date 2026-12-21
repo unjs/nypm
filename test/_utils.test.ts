@@ -145,6 +145,21 @@ describe("internal utils", () => {
       expect(npm.packageManager.majorVersion).toBeUndefined();
     });
 
+    it.each([
+      ["has no version", '{"packageManager":"yarn"}'],
+      ["is malformed", "{"],
+    ])("falls back to the static entry when package.json %s", async (_, packageJSON) => {
+      const cwd = mkdtempSync(join(tmpdir(), "nypm-pm-"));
+      try {
+        writeFileSync(join(cwd, "package.json"), packageJSON);
+        const r = await resolveOperationOptions({ cwd, packageManager: "yarn", workspace: true });
+        expect(r.packageManager.name).toBe("yarn");
+        expect(getWorkspaceArgs(r)).toEqual(["-W"]);
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    });
+
     it("resolves a relative cwd to an absolute path", async () => {
       const previousCwd = process.cwd();
       process.chdir(root);
