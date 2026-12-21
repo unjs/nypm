@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { isAbsolute, resolve } from "pathe";
 import {
   doesDependencyExist,
+  getWorkspaceArgs,
   parseDevEnginesPackageManager,
   parsePackageManagerField,
   readInstalledPackageJSON,
@@ -131,6 +132,17 @@ describe("internal utils", () => {
     it("resolved package manager by name", async () => {
       const r = await resolveOperationOptions({ packageManager: "yarn" });
       expect(r.packageManager.name).toBe("yarn");
+    });
+
+    it("keeps the detected version of a package manager resolved by name", async () => {
+      const cwd = join(import.meta.dirname, "fixtures/yarn-berry-workspace");
+      const yarn = await resolveOperationOptions({ cwd, packageManager: "yarn", workspace: true });
+      expect(yarn.packageManager.majorVersion).toBe("3");
+      expect(getWorkspaceArgs(yarn)).toEqual([]);
+
+      const npm = await resolveOperationOptions({ cwd, packageManager: "npm" });
+      expect(npm.packageManager.name).toBe("npm");
+      expect(npm.packageManager.majorVersion).toBeUndefined();
     });
 
     it("resolves a relative cwd to an absolute path", async () => {

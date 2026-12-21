@@ -169,10 +169,20 @@ export async function resolveOperationOptions(options: OperationOptions = {}): P
   const cwd = resolve(options.cwd || process.cwd());
   const env = { ...process.env, ...options.env } as Record<string, string>;
 
-  const packageManager =
-    (typeof options.packageManager === "string"
-      ? packageManagers.find((pm) => pm.name === options.packageManager)
-      : options.packageManager) || (await detectPackageManager(cwd));
+  let packageManager =
+    typeof options.packageManager === "object"
+      ? options.packageManager
+      : await detectPackageManager(cwd);
+
+  // Keep the detected info when it is for the requested package manager, since
+  // the static list has no `majorVersion` (needed to tell yarn classic from berry).
+  if (
+    typeof options.packageManager === "string" &&
+    packageManager?.name !== options.packageManager
+  ) {
+    packageManager =
+      packageManagers.find((pm) => pm.name === options.packageManager) || packageManager;
+  }
 
   if (!packageManager) {
     throw new Error(NO_PACKAGE_MANAGER_DETECTED_ERROR_MSG);
