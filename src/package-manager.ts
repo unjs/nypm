@@ -37,6 +37,7 @@ export const packageManagers: PackageManager[] = [
     name: "npm",
     command: "npm",
     lockFile: "package-lock.json",
+    files: ["npm-shrinkwrap.json"],
   },
   {
     // aube reuses other lockfiles, so it must be matched before pnpm to avoid
