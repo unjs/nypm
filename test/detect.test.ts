@@ -123,3 +123,48 @@ describe("detectPackageManager (devEngines.packageManager)", () => {
     expect(detected?.majorVersion).toBe("10");
   });
 });
+
+describe("detectPackageManager (npm shrinkwrap)", () => {
+  let root!: string;
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "nypm-shrinkwrap-"));
+  });
+
+  afterAll(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  const detectIn = async (files: Record<string, string>) => {
+    const dir = mkdtempSync(join(root, "case-"));
+    for (const [file, content] of Object.entries(files)) {
+      writeFileSync(join(dir, file), content);
+    }
+    return detectPackageManager(dir, {
+      ignorePackageJSON: true,
+      ignoreArgv: true,
+      includeParentDirs: false,
+    });
+  };
+
+  it("detects npm from npm-shrinkwrap.json", async () => {
+    const detected = await detectIn({
+      "package.json": "{}",
+      "npm-shrinkwrap.json": "{}",
+    });
+    expect(detected?.name).toBe("npm");
+    // The shrinkwrap is found through `files`, so `lockFile` keeps its shape.
+    expect(detected?.lockFile).toBe("package-lock.json");
+  });
+
+  it("detects npm when both npm-shrinkwrap.json and package-lock.json exist", async () => {
+    const detected = await detectIn({
+      "package.json": "{}",
+      "package-lock.json": "{}",
+      "npm-shrinkwrap.json": "{}",
+    });
+    expect(detected?.name).toBe("npm");
+    expect(detected?.lockFile).toBe("package-lock.json");
+    expect(detected?.files).toEqual(["npm-shrinkwrap.json"]);
+  });
+});
